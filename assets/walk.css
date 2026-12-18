@@ -1,0 +1,35 @@
+.walk-controls{--joy:106px;--bottom:calc(138px + env(safe-area-inset-bottom,0px));--inset:max(18px,calc(env(safe-area-inset-left,0px) + 8px));position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .2s;z-index:1}
+.walk-controls[hidden],.clean .walk-controls{display:none}
+.ready .walk-controls{opacity:1}
+.joystick{position:absolute;pointer-events:auto;touch-action:none;left:var(--inset);bottom:var(--bottom);width:var(--joy);height:var(--joy);display:grid;place-items:center;border:1px solid #fff9;border-radius:50%;background:rgba(35,29,25,.46);box-shadow:0 4px 14px #1e140f2e,inset 0 0 0 4px #ffffff10;cursor:grab;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);isolation:isolate;box-sizing:border-box;transition:background .18s}
+.joystick.held{background:#29211cd9;cursor:grabbing}
+.joystick .knob{position:absolute;display:grid;place-items:center;box-sizing:border-box;border-radius:50%;width:44%;height:44%;background:#fffaf1;color:#55402e;font-weight:650;font-size:clamp(11px,calc(var(--joy) * .118),14px);letter-spacing:-.035em;box-shadow:0 1px 6px #28170852,0 0 0 3px #fff3;pointer-events:none;transition:transform .14s;z-index:2}
+.held .knob{transition:none;background:#fff1d7}
+.walk-controls .joystick button.walk-dir{position:absolute;left:30%;top:0;height:40%;width:40%;min-height:0;transform:rotate(var(--turn));transform-origin:50% 125%;display:flex;align-items:flex-start;justify-content:center;background:none;box-shadow:none;border:0;padding:6% 0 0;color:#fffcf2;touch-action:none}
+.joystick .walk-dir:focus-visible{outline:2px solid #fff}
+.joystick .walk-dir svg{display:block;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;width:43%;height:auto}
+.walk-note{position:absolute;bottom:calc(var(--bottom) + 5px);right:max(15px,env(safe-area-inset-right));padding:8px 12px;background:#2b231fc9;color:white;font-size:12px;font-weight:500;border-radius:12px;box-shadow:0 1px 6px #38230e22;line-height:1.4;max-width:calc(100% - var(--joy) - 50px);text-align:center;word-break:keep-all}
+.walk-note[hidden],body:has(#card:not([hidden])) .walk-note{display:none}
+#hud:has(#settings:not([hidden])) .walk-controls,#hud:has(#lighting:not([hidden])) .walk-controls{visibility:hidden}
+#hud .top,#hud .bottom,#hud #card{z-index:2}
+#hud #lighting,#hud #settings{z-index:4}
+#hud #toast{z-index:3;pointer-events:none}
+article .walk-controls{--joy:88px;--bottom:69px;--inset:max(14px,calc(env(safe-area-inset-left,0px) + 6px))}
+article .walk-note{font-size:11px;max-width:min(182px,calc(100% - 138px));padding:6px 9px}
+article .walk-expand{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));pointer-events:auto;background:#fffcf5f2;color:#473828;border:1px solid #fff6;box-shadow:0 3px 12px #1d130d20;font-size:12px;min-height:40px;padding:0 12px}
+body.wide-room{overflow:hidden;overscroll-behavior:none}
+.wide-room main article{position:fixed;inset:0;z-index:12;height:100dvh;min-height:0;max-height:none;width:100%}
+.wide-room article .walk-controls{--joy:108px;--bottom:calc(78px + env(safe-area-inset-bottom))}
+.wide-room article section{bottom:max(12px,env(safe-area-inset-bottom))}
+.wide-room article nav{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}
+@media(max-height:720px){#hud .walk-controls{--bottom:calc(127px + env(safe-area-inset-bottom));--joy:92px}article .walk-controls{--joy:78px;--bottom:60px}}
+@media(max-height:550px) and (orientation:landscape){
+ #hud .walk-controls,article .walk-controls,.wide-room article .walk-controls{--joy:90px;--bottom:max(15px,env(safe-area-inset-bottom))}
+ .walk-note{display:none}
+ #hud .bottom{bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media(max-height:550px) and (max-width:690px) and (orientation:landscape){
+ #hud .walk-controls{--joy:76px;--bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){.walk-note{font-size:10px;padding:6px 7px}#hud .walk-controls{--joy:91px}}
+@media(prefers-reduced-motion:reduce){.walk-controls,.joystick,.joystick .knob{transition:none}}
