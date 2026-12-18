@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="mark.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>ROOM STUDY · 가구와 조명</title><link rel="preload" as="fetch" crossorigin="anonymous" href="assets/studio.bin"><link rel="preload" as="image" href="assets/panorama.png"><link rel="preload" as="image" href="assets/foreground.png">
+<style>
+:root{--ink:#173731;--green:#174c40;--teal:#097768;--cream:#fffef9;--paper:rgba(255,254,250,.94);--gray:#63736d;--pad:clamp(16px,2.2vw,36px);--line:rgba(28,58,48,.13);font:15px/1.42 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#e7e2d5;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:inherit;font-size:14px;font-weight:600;background:none;color:inherit;border:0;cursor:pointer;display:inline-flex;gap:7px;align-items:center;justify-content:center;border-radius:12px;white-space:nowrap;transition:color .16s,background .16s;min-height:38px;padding:0 12px;touch-action:manipulation}
+button:hover{background:#e8eee9}
+button:active{background:#d8e3dc}
+button:focus-visible,input:focus-visible{outline:3px solid #e2a45f;outline-offset:2px}
+button[aria-pressed=true],button.current{background:var(--green);color:white}
+button.icon{width:40px;height:40px;padding:0}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;width:20px;height:20px;flex-shrink:0}
+#room{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
+#room:active{cursor:grabbing}
+#hud{inset:0;position:fixed;pointer-events:none;transition:opacity .28s;opacity:0}
+.ready #hud{opacity:1}
+.clean #hud{visibility:hidden}
+.panel{background:var(--paper);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.87);box-shadow:0 3px 9px #20261b09,0 10px 32px #34251416,0 0 0 1px #40361c0a;border-radius:17px;pointer-events:auto}
+.top{position:absolute;left:var(--pad);right:var(--pad);top:max(var(--pad),env(safe-area-inset-top));display:flex;align-items:flex-start;gap:10px}
+.id{display:flex;align-items:center;gap:12px;padding:9px 17px 9px 10px;margin-right:auto}
+.emblem{background:var(--ink);color:#ede9ce;display:grid;place-items:center;border-radius:12px;width:39px;height:39px}
+.emblem svg{width:27px;height:27px;stroke-width:1.4}
+.brand{font:600 16px/1.28 'Avenir Next',system-ui,sans-serif;letter-spacing:.11em}
+.brand b{font-size:15px;letter-spacing:.05em;margin-left:2px}
+.subline{color:var(--gray);font-size:12px;letter-spacing:.04em;display:flex;align-items:center;gap:7px}
+.dot{height:6px;width:6px;background:var(--teal);border-radius:50%}
+.group{display:flex;align-items:center;padding:5px;gap:2px}
+#layout{height:52px}
+#layout>span{padding:0 9px 0 7px;display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:#496259}
+#layout button{font-size:13px}
+#tools{position:relative}
+.mapcard{position:absolute;bottom:var(--pad);right:var(--pad);padding:10px 10px 14px;width:155px;transition:opacity .2s}
+.mapcard header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:650;padding-left:5px}
+.mapcard header button{padding:0;min-height:25px;width:26px}
+.mapcard header svg{width:17px;height:17px}
+#map{display:block;margin:5px auto 0;width:119px;max-height:35vh;aspect-ratio:410/765;cursor:crosshair;touch-action:none}
+#map[width]{height:auto}
+#mapWrap{width:min(119px,18.7vh);margin:auto}
+#map{width:100%}
+.bottom{display:flex;align-items:center;flex-direction:column;position:absolute;bottom:max(var(--pad),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:10px}
+#spots{gap:3px;padding:6px}
+#spots button{min-height:43px;font-size:14px;padding:0 15px}
+#spots button svg{width:19px;height:19px}
+.hints{display:flex;gap:15px;align-items:center;white-space:nowrap;background:rgba(20,36,31,.79);color:white;border-radius:11px;padding:8px 15px;font-size:12px;box-shadow:0 3px 14px #0001;transition:opacity .38s}
+.hints span{display:flex;align-items:center;gap:3px}
+.hints span+span{border-left:1px solid #ffffff3b;padding-left:15px}
+kbd{display:inline-flex;align-items:center;justify-content:center;height:21px;min-width:21px;padding:0 4px;font:600 13px/1 system-ui,sans-serif;border:1px solid #ffffff66;border-radius:5px;background:#ffffff16}
+.hints kbd:last-of-type,.hints svg{margin-right:4px}
+.hints svg{width:17px;height:17px}
+.mobile{display:none!important}
+#toast{position:absolute;top:calc(var(--pad) + 75px);left:50%;transform:translate(-50%,-5px);padding:11px 17px;font-size:13px;line-height:1.6;text-align:center;max-width:88vw;width:max-content;border-radius:12px;background:rgba(15,45,37,.9);color:white;opacity:0;transition:opacity .18s,transform .18s;white-space:pre-line;}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#settings{position:absolute;right:var(--pad);top:calc(var(--pad) + 65px);width:285px;padding:17px 20px;z-index:5}
+#settings label{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
+output{color:var(--teal);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:12px 0 16px;accent-color:var(--green);cursor:pointer}
+#settings button{font-size:13px;min-height:32px;width:100%;background:#e6eee9}
+dialog{border:none;padding:28px;width:min(440px,92vw);border-radius:22px;box-shadow:0 8px 50px #0002;color:var(--ink);background:var(--cream);max-height:90vh}
+dialog::backdrop{background:rgba(11,27,22,.44);backdrop-filter:blur(5px)}
+dialog h2{font-size:22px;margin:0 0 17px}
+dialog .icon{position:absolute;top:17px;right:19px}
+dialog dl{padding:0;margin:0}
+dialog dl div{display:flex;align-items:center;justify-content:space-between;padding:9px 0;gap:5px;border-top:1px solid var(--line);font-size:14px}
+dd{margin:0;color:var(--green);font-weight:600;text-align:right}
+dialog p{margin:14px 0 0;font-size:13px;line-height:1.64;color:var(--gray)}
+#go{margin-top:20px;background:var(--green);color:white;width:100%;height:43px}
+#go:hover{background:var(--teal)}
+#splash{position:fixed;inset:0;display:grid;place-items:center;font-size:15px;color:var(--ink);background:#f9f8f3;text-align:center;transition:opacity .35s;z-index:8;line-height:1.65}
+#splash b{display:block;font:600 21px/1.2 'Avenir Next',system-ui;letter-spacing:.22em}
+#splash em{display:block;margin:18px auto;height:3px;width:130px;border-radius:6px;background:#dce3dc;overflow:hidden}
+#splash em:before{content:'';display:block;background:var(--green);width:60px;height:3px;animation:load 1.15s ease-in-out infinite alternate}
+@keyframes load{from{transform:translateX(-70%)}to{transform:translateX(180%)}}
+.ready #splash{pointer-events:none;opacity:0}
+#pad{display:none}
+@media (max-width:1040px){#spots button{padding:0 11px}#spots{gap:1px}.mapcard{width:134px}#layout>span{font-size:0;gap:0;padding-right:5px}}
+@media(max-width:820px),(pointer:coarse){
+ .desktop{display:none!important}
+ .mobile{display:flex!important}
+ #pad{display:grid;grid-template-columns:repeat(3,41px);grid-template-rows:repeat(3,41px);padding:4px;position:absolute;left:var(--pad);bottom:calc(90px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none;gap:2px}
+ #pad button{font-size:22px;background:rgba(24,56,47,.78);color:white;min-height:40px;padding:0;touch-action:none;box-shadow:0 1px 5px #0001}
+ #pad button.down{background:#098477}
+ #pad button[data-key=ArrowUp]{grid-area:1/2}
+ #pad button[data-key=ArrowLeft]{grid-area:2/1}
+ #pad button[data-key=ArrowRight]{grid-area:2/3}
+ #pad button[data-key=ArrowDown]{grid-area:3/2}
+ #pad span{grid-area:2/2;background:rgba(255,255,255,.82);border-radius:12px;display:grid;place-items:center;font-size:12px}
+ .mapcard{bottom:calc(90px + env(safe-area-inset-bottom));width:108px;padding:6px}
+ #mapWrap{width:min(84px,16vh)}
+ .hints{display:none}
+ #spots button{font-size:13px;gap:4px;flex-direction:column;padding:4px 11px}
+ #spots{gap:1px;max-width:96vw}
+ .top{gap:6px}.id{padding:6px 11px 6px 7px;gap:8px}
+ #layout{position:absolute;top:59px;left:0;padding:4px;height:42px}
+ #layout button{min-height:32px;padding:0 9px}
+ #tools{gap:0}
+ #tools button{width:36px;height:37px}
+ #toast{top:130px}
+ #settings{top:128px}
+}
+@media(max-height:570px){
+ .mapcard{bottom:var(--pad);width:103px}
+ #mapWrap{width:min(80px,22vh)}
+ #pad{bottom:var(--pad);transform:scale(.8);transform-origin:bottom left}
+ .bottom{bottom:12px}
+ #layout{top:0;left:50%;transform:translate(-50%,0)}
+ #toast{top:80px}
+ #settings{top:74px}
+}
+@media(max-width:620px){.emblem{display:none}.brand{font-size:14px}.id{padding:7px 12px}.brand b{font-size:13px}#spots button{min-width:53px;padding:4px 8px}#layout{top:60px;transform:none;left:0}.subline{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+ :root{--ink:#36291f;--green:#64452d;--gray:#746858;--teal:#986140;--paper:rgba(255,252,245,.94)}
+ .panel{border:1px solid #fff9efaa;box-shadow:0 2px 9px #2516070c,0 10px 32px #34251415}
+ button:hover,#settings button{background:#efe7dc}.hints{background:#342a22d6}
+ #toast{background:#35271de6}
+ .hints{transition:opacity .4s}
+ body.moving .hints{opacity:0}
+ @media(max-width:820px),(pointer:coarse){
+ #layout button{min-height:34px}
+ #layout svg{width:16px}
+ #tools button{width:33px}
+ .emblem{display:none}
+ }
+ @media(max-width:360px){.brand,.brand b{font-size:11px}#tools button{width:28px}}
+ @media(max-width:785px) and (max-height:570px){#layout button{font-size:12px;padding:0 6px}#layout svg{display:none}}
+ @media(max-width:625px) and (max-height:570px){#layout{top:56px;left:0;transform:none}}
+button[aria-pressed=true]:hover{background:var(--green)}#scale{padding:0 8px}
+ @media(max-width:1080px){#scale span{display:none}}
+ @media(max-width:440px){#tools button{width:30px}#tools{gap:0;padding:4px}#tools svg{width:18px}#scale{padding:0}.brand{font-size:13px}.brand b{font-size:12px}.id{padding:6px 10px}}
+ @media(max-width:365px){#tools button{width:27px}.top{gap:2px}.brand{font-size:11px}.id{padding:5px 7px}}
+ #measures{width:min(940px,96vw);padding:25px 29px 26px;max-height:91vh;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
+ #measures>h2{margin-bottom:10px}
+ #measures p{line-height:1.5;font-size:13px;margin:8px 0;color:#695e52}
+ #measures h3{font-size:16px;letter-spacing:-.03em;margin:16px 0 7px}
+ #measures .intro{font-weight:600;color:var(--green);font-size:15px}
+ #measures[data-variant=A] .onlyB,#measures[data-variant=B] .onlyA{display:none}
+ #measures .layout{display:grid;grid-template-columns:minmax(215px,320px) 1fr;gap:26px;align-items:start}
+ #measures .drawing{display:block;width:100%;height:auto;aspect-ratio:470 / 812;stroke:none;fill:#483627;flex-shrink:1;margin:10px auto 0;max-height:72vh}
+ #measures .names{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid #e7e0d6;gap:6px;font-size:13px;line-height:1.38}
+ #measures a{color:var(--green);text-decoration:underline;text-decoration-color:#b9a58e;text-underline-offset:3px}
+ #measures .names b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+ #measures .small{font-size:12px;color:#786c62}
+ @media(max-width:750px){#measures{padding:23px 17px}#measures .layout{grid-template-columns:1fr;gap:5px}#measures .drawing{max-height:62vh}#measures>h2{font-size:18px}#measures .names{font-size:12px}}
+ 
+ #angles{pointer-events:auto}
+ .viewing .hints{display:none}
+ button[aria-pressed=true]:hover{background:var(--green)}
+ @media(min-width:821px) and (max-width:1100px){#spots button{padding:0 9px;font-size:13px}}
+ @media(min-width:821px) and (max-width:932px){#spots button svg{display:none}}
+ @media(max-width:820px),(pointer:coarse){
+ #spots{padding:4px;gap:0}
+ #spots button{min-width:0;width:clamp(41px,13.25vw,64px);font-size:12px;padding:4px 2px}
+ #spots svg{width:17px;height:17px}
+ #angles{padding:3px;gap:0}
+ #angles button{padding:0 6px;font-size:12px;min-height:32px}
+ }
+ @media(max-width:600px){#angles{position:fixed;bottom:auto;top:118px;right:15px}.bottom:has(#angles:not([hidden])){transform:none;left:0;width:100%}}
+ @media(max-height:555px) and (max-width:860px){#pad{transform:scale(.63)}#spots button{width:50px}.mapcard{width:92px}}
+ 
+ #sky{height:52px}
+ #sky button{font-weight:600;font-size:13px}
+ #sky button[aria-pressed=true]{background:#26546b;color:#fff}
+ #sky svg{width:18px;height:18px}
+ @media(min-width:821px) and (max-width:970px){
+ #sky svg,#layout svg,.emblem{display:none}
+ #layout button,#sky button{font-size:13px;padding:0 9px}
+ }
+ @media(max-width:820px),(pointer:coarse){
+ #sky{position:absolute;right:0;top:60px;height:42px;padding:4px}
+ #sky button{padding:0 10px;min-height:32px;font-size:12px}
+ }
+ @media(max-width:415px){
+ #sky svg{display:none}
+ #layout button{gap:4px;font-size:12px;padding:0 7px}
+ #sky button{padding:0 8px}
+ }
+ @media(max-width:364px){
+ #layout svg{display:none}
+ #sky button,#layout button{padding:0 6px;font-size:11px}
+ }
+ @media(max-height:570px) and (min-width:621px) and (max-width:930px){
+ #sky{position:absolute;top:64px;right:0}
+ }
+ @media(max-height:570px) and (min-width:931px) and (pointer:coarse){
+ #sky{position:absolute;top:64px;right:0}
+ }
+ @media(max-width:620px) and (max-height:570px){
+ #sky{right:0;top:57px}
+ }
+ @media(max-height:570px) and (min-width:621px){
+ #sky{position:absolute;top:60px;right:0}
+ #layout{left:43%;top:0}
+ #angles{top:auto;right:auto}
+ }
+ #angles{box-shadow:0 7px 25px #172b4022}
+#angles button[aria-pressed=true]{background:#26546b;color:white}
+@media (max-width:600px){#angles{right:auto;left:50%;transform:translateX(-50%);top:calc(max(var(--pad),env(safe-area-inset-top)) + 109px);width:max-content}}
+@media (max-width:620px) and (max-height:520px){#angles{top:auto;bottom:78px;right:auto;left:50%}}
+
+ #walk{background:#e6eff3;color:#294e60;font-weight:660}
+ #walk span{font-size:.76em}
+ #angles button {font-size:13px;padding-inline:11px}
+ #angles button:focus:not(:focus-visible){outline:none}
+ @media(max-width:820px),(pointer:coarse){
+ #angles button{font-size:12px;padding-inline:6px}
+ #angles{gap:1px}
+ }
+ @media(max-width:360px){#angles button{font-size:11px;padding-inline:4px}}
+ @media(max-width:650px) and (max-height:560px){#angles button{font-size:11px;padding-inline:5px}}
+ /* Desk controls stay outside the main line of sight. */
+ #tablePanel{display:none;padding:4px;gap:2px;align-items:center;white-space:nowrap}
+ .at-desk #tablePanel{display:flex}
+ .at-desk #sky,.at-desk .hints{display:none}
+ #tablePanel button,#lensBar button{font-size:13px;min-height:40px;padding:0 11px;gap:5px}
+ #tablePanel button[aria-pressed=true],#lensBar button[aria-pressed=true]{background:#315d72;color:#fff}
+ #tablePanel #glow[aria-pressed=true]{background:#f5dfb9;color:#6c4111}
+ #glow svg{width:16px;height:16px}
+ #glow:disabled,#lensBar button:disabled{opacity:.46;cursor:default}
+ #lensBar{padding:4px;gap:1px;align-items:center}
+ #lensBar button{min-height:34px;padding-inline:13px}
+ #lensBar .caption{font-size:12px;font-weight:600;letter-spacing:.02em;color:#446578;padding:0 13px 0 9px;border-right:1px solid #52331123;margin-right:5px}
+ @media(min-width:821px) and (max-width:1045px){
+   .at-desk #layout svg,.at-desk .emblem,.at-desk #scale span{display:none}
+   .at-desk #layout button,.at-desk #tablePanel button{padding:0 7px;font-size:12px}
+   .at-desk .top{gap:6px}
+   .at-desk #tools button{width:33px}
+   .at-desk .id{padding:8px 11px}
+ }
+ @media(max-width:820px),(pointer:coarse){
+  #tablePanel{position:absolute;right:0;top:60px;}
+  #tablePanel button,#lensBar button{min-height:33px;font-size:12px;padding:0 8px}
+  .at-desk #layout{left:0;top:60px;transform:none}
+  .at-desk #layout button{padding:0 7px}
+  .at-desk #layout svg{display:none}
+  #lensBar .caption{display:none}
+  .at-desk #pad{display:none}
+  .at-desk .bottom{gap:7px}
+ }
+ @media(max-width:400px){
+  #tablePanel button{padding:0 6px} .at-desk #layout button{padding:0 5px}
+  .at-desk #glow svg{display:none}
+ }
+ @media(max-width:355px){
+  .at-desk #layout button,#tablePanel button{padding:0 4px;font-size:11px}
+ }
+ @media(max-height:560px){
+  .at-desk #layout{display:none}
+  .at-desk #tablePanel{position:static}
+  .at-desk #lensBar .caption{display:none}
+  .at-desk #lensBar button{min-height:28px;padding-inline:8px;font-size:11px}
+  .at-desk .bottom{gap:4px}
+  .at-desk #spots button{display:flex;flex-direction:row;min-height:28px;padding:0 6px}
+  .at-desk #spots svg{display:none}
+ }
+ @media(max-height:560px) and (max-width:615px){
+  .at-desk .id{display:none}
+  .at-desk .top{justify-content:space-between}
+ }
+#gap{position:absolute;left:50%;transform:translate(-50%,-50%);height:13px;display:flex;align-items:center;justify-content:center;color:#26485c;border-inline:1.5px solid currentColor;filter:drop-shadow(0 1px 1px #fff3)}
+#gap:before,#gap:after{content:"";height:1.5px;flex:1;background:currentColor}
+#gapLabel{padding:4px 11px;font:600 13px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.02em;color:#fff;background:#2c5469;border-radius:14px}
+@media(max-width:550px){#gapLabel{font-size:10px;padding:3px 7px}}
+@media(min-width:1046px) and (max-width:1110px){.at-desk #layout svg,.at-desk .emblem{display:none}}
+@media(max-width:820px),(pointer:coarse){.at-desk .mapcard{bottom:142px}}
+#gapLabel{white-space:nowrap}
+@media(min-width:716px) and (max-height:560px){.at-desk #layout{position:static;display:flex;transform:none}.at-desk #layout svg,.at-desk .emblem{display:none}.at-desk #layout button{padding:0 7px}.at-desk #tools button{width:30px}}
+#layout button{gap:6px;font-size:13px;padding:0 10px;line-height:1.1}
+#layout b{font:600 12px/1.1 Georgia,serif;opacity:.75}
+#layout #allPlans{background:#eee4d5;color:#5f4835}
+#allPlans svg{width:15px;height:15px}
+#layout{order:-1}
+.top .id{order:-2}
+#compare{width:min(1100px,94vw);padding:28px;background:#f9f6f0;}
+#compare .icon{position:absolute;right:16px;top:14px}
+#compare h2{letter-spacing:-.045em}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#cards button{display:flex;align-items:stretch;justify-content:start;text-align:left;flex-direction:column;padding:0 0 16px;overflow:hidden;border-radius:13px;white-space:normal;background:white;box-shadow:0 1px 5px #51341010}
+#cards img{width:100%;aspect-ratio:1.56;object-fit:cover}
+#cards b,#cards em,#cards p,#cards small{margin:0 16px;font-style:normal}
+#cards b{font-size:16px;margin-top:6px}
+#cards p{font-size:13px;color:#554a40;font-weight:400;line-height:1.54}
+#cards em{font-size:12px;color:#835536;line-height:1.48}
+#cards button:hover{box-shadow:0 0 0 2px #977858}
+#cards .info{padding:20px;background:#ece2d4;border-radius:13px}
+#cards .info p{margin:12px 0}
+@media(max-width:1220px){#layout button{font-size:12px;padding:0 7px}#layout button b{display:none}#layout #allPlans svg{display:none}.emblem{display:none}}
+@media(max-width:1070px){#layout button[data-layout] span{display:none}#layout button[data-layout] b{display:block;font:650 14px/1 system-ui}#layout button{min-width:32px}#scale span{display:none}}
+@media(max-width:880px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px),(pointer:coarse){
+ #layout,.at-desk #layout{display:flex;position:absolute;left:0;top:58px;transform:none}
+ #layout button[data-layout] span{display:none}#layout button[data-layout] b{display:block;font:650 13px/1 system-ui}
+ #layout button,#layout button[data-layout]{min-width:30px;padding-inline:5px}
+ #layout #allPlans{min-width:40px;padding-inline:6px}
+ #sky button{padding-inline:6px;font-size:11px}#sky svg,#layout svg{display:none}
+ .at-desk #tablePanel,#sky{top:58px}
+ #lensBar button{padding-inline:7px}
+}
+@media(max-width:600px){
+ #compare{padding:20px 14px}
+ #cards{grid-template-columns:1fr}
+ #layout{gap:0}
+ .brand b{display:none}
+ #layout button[data-layout]{min-width:28px}
+ #layout #allPlans{min-width:35px;font-size:11px}
+ #lensBar button{font-size:11px;padding-inline:6px}
+}
+@media(max-height:560px) and (min-width:701px){.top #layout,.at-desk .top #layout{position:static;display:flex;transform:none}#layout button[data-layout] span{display:none}#layout button[data-layout] b{display:block}.at-desk #tablePanel{position:static}.top .id .emblem{display:none}}
+@media(max-height:560px) and (max-width:700px){.at-desk .top .id,.top .id{display:none}.at-desk #tablePanel{position:absolute;top:54px}.top #layout,.at-desk .top #layout{top:0}#tools{margin-left:auto}}
+
+#lighting{pointer-events:auto;position:absolute;right:var(--pad);top:calc(var(--pad) + 64px);padding:12px 18px 15px;width:min(288px,91vw);max-height:calc(100dvh - 109px);overflow:auto;z-index:8;box-shadow:0 20px 42px #1b120b36}
+#lighting header,#lighting label{display:flex;align-items:center;justify-content:space-between}
+#lighting header{font-size:16px;padding:0 0 6px}
+#lighting #dismiss{min-height:30px;height:30px;width:30px}
+#lighting label{font-size:12px;font-weight:600;gap:10px}
+#lighting output{color:#935729}
+#lighting .times{background:#ebe3d4;padding:4px;border-radius:13px;display:flex}
+#lighting .times button{flex:1;font-size:13px;min-height:32px}
+#guideK{font-size:12px;color:#815e41;margin:11px 0 16px;letter-spacing:-.02em}
+#lighting small{font-size:11px;display:block;color:#746357;margin-top:8px}
+#lighting input{margin:2px 0 7px;accent-color:#aa632b}
+#litView{background:#643f26;color:white;width:100%;font-size:13px}
+#tools #light{width:auto;padding-inline:11px;gap:6px;font-size:13px}
+#tools #light[aria-pressed=true]{background:#f2d4a8;color:#663c14}
+@media(max-width:1170px){#tools #light span{display:none}#tools #light{padding:0 8px}}
+@media(max-width:900px){#lighting{top:calc(var(--pad) + 52px);max-height:calc(100dvh - 90px)}#tools #light{padding:0 7px}}
+@media(max-width:440px){#lensBar button{font-size:10.5px;padding:0 4px}#lensBar{gap:0}}
+@media(max-width:356px){#lensBar button{font-size:9.8px;padding:0 3px}}
+#buy{display:flex;align-items:center;color:inherit;border-radius:9px;padding:0 8px;gap:6px;text-decoration:none;font-size:13px;font-weight:600;min-height:34px}
+#buy:hover{background:#eee2cb}#buy span{font-size:13px}
+@media(max-width:1340px){#buy span{display:none}}
+@media(max-width:1170px){#tools #light{padding-inline:5px}#buy{padding:0 5px}#scale span{display:none}}
+@media(max-width:414px){.id{padding-inline:7px}.brand{font-size:11px}.subline{font-size:10px;letter-spacing:0}#tools #light{padding-inline:3px}#tools #buy{padding-inline:3px}#tools button{width:27px}}
+@media(max-width:360px){#full{display:none}.at-desk .top #tools button{width:25px}}
+
+#cards button img{display:block;height:auto;flex-shrink:0}
+#compare h2{margin-bottom:3px}
+#compare .hintText{margin:0 0 16px;color:#715a48}
+#cards .info h3{font-size:16px;margin:0}
+#cards .info p{font-size:13px;color:#634f3e}
+#gapLabel{transform:rotate(-90deg);font-size:12px;padding:4px 9px;white-space:nowrap}
+#gap{gap:-1px}
+#gap:before,#gap:after{flex:0 0 calc(50% - 15px)}
+#gapLabel{position:absolute}
+#gap:before{position:absolute;left:0;width:calc(50% - 14px)}
+#gap:after{position:absolute;right:0;width:calc(50% - 14px)}
+#measures .onlyA,#measures .onlyB,#measures .onlyC,#measures .onlyD,#measures .onlyE{display:none}
+#measures .intro{padding-right:24px}
+#measures .note{font-weight:600;padding:12px 14px;background:#f3eadd;border-radius:12px;margin:5px 0}
+#measures .intro{line-height:1.55}
+#layout [aria-pressed=true]{background:#664b34}
+@media(min-width:1130px) and (max-width:1220px){#layout button[data-layout] b{display:inline}}
+@media(max-width:550px){#lensBar{gap:0;max-width:98vw}#lensBar button{font-size:11px;padding-inline:5px}}
+@media(max-width:370px){#lensBar button{font-size:10px;padding-inline:4px}#layout button[data-layout]{min-width:25px}.at-desk #layout{gap:0}}
+#measures[data-variant="A"] .onlyA{display:block}#measures[data-variant="A"] span.onlyA{display:inline}#measures[data-variant="B"] .onlyB{display:block}#measures[data-variant="B"] span.onlyB{display:inline}#measures[data-variant="C"] .onlyC{display:block}#measures[data-variant="C"] span.onlyC{display:inline}#measures[data-variant="D"] .onlyD{display:block}#measures[data-variant="D"] span.onlyD{display:inline}#measures[data-variant="E"] .onlyE{display:block}#measures[data-variant="E"] span.onlyE{display:inline}</style>
+</head>
+<body>
+<canvas id="room" tabindex="0" aria-label="ROOM STUDY 실내 3D 투어. 방향키로 걷고 회전하며 화면을 드래그해서 둘러보세요."></canvas>
+<section id="hud">
+<div class="top">
+ <a class="panel id" href="./" aria-label="처음으로" style="text-decoration:none;color:inherit"><span class="emblem"><svg viewBox="0 0 28 28"><path d="M4 5h5l7 17h-5ZM16 17l5-12h4l-7 17M13.5 11.3 16 5h-5z"/></svg></span><div><div class="brand">ROOM <b>STUDY</b></div><div class="subline"><i class="dot"></i><span id="location">현관</span></div></div></a>
+ <div id="tablePanel" class="panel group" role="group" aria-label="충전식 램프">
+ <button id="glow" aria-label="테이블 램프 전원" title="테이블 램프 켜고 끄기 (J)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14C1 6 9 1 15 3c6 2 6 8 3 12l-2 3H8l-3-4zm3 7h8M12 18v-6l-3-3m3 3 3-3"/></svg><span>램프 켬</span></button></div>
+ <div class="panel group" id="sky" role="group" aria-label="창밖 풍경">
+ <button id="clearSky" title="사진을 바탕으로 재구성한 맑은 날 (C)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20M5 20h14M6 13a6 6 0 0 1 12 0M12 2v2m-9 0 2 2M21 4l-2 2M1 11h2m18 0h2"/></svg>맑은 날</button>
+ 
+ </div>
+ <div class="panel group" id="layout" role="group" aria-label="가구 배치">
+ <button data-layout="0" title="A 리스닝 라운지"><b>A</b><span>리스닝</span></button><button data-layout="1" title="B 2인 다이닝"><b>B</b><span>다이닝</span></button><button data-layout="2" title="C 벤치 카페"><b>C</b><span>벤치 카페</span></button><button data-layout="3" title="D 베이 리딩룸"><b>D</b><span>리딩룸</span></button><button data-layout="4" title="E 티 살롱"><b>E</b><span>티 살롱</span></button>
+ <button id="allPlans" aria-label="다섯 가지 배치 비교"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></svg>비교</button></div>
+ <div class="panel group" id="tools">
+ <a id="buy" target="_blank" rel="noopener" href="shopping.html" title="가구와 조명 구매표" aria-label="가구와 조명 구매표"><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><span>가격</span></a><button aria-label="치수와 제품" id="scale" title="치수와 제품 (G)"><svg viewBox="0 0 24 24"><path d="M2 15 15 2l7 7L9 22ZM5 12l2.8 2.8M9 8l2.8 2.8M13 4l2.8 2.8"/></svg><span>치수</span></button>
+ <button class="icon" id="light"  data-icon="moon" title="저녁 조명 (L)" aria-label="저녁 조명" aria-pressed="false"></button>
+ <button class="icon" id="mapToggle" data-icon="plan" title="평면도 (M)" aria-label="평면도" aria-pressed="false"></button>
+ <button class="icon" id="eye" data-icon="eye" title="눈높이와 시야각" aria-label="시점 조절" aria-expanded="false"></button>
+ <button class="icon" id="guide" data-icon="help" title="조작 방법 (?)" aria-label="조작 방법"></button>
+ <button class="icon" id="full" data-icon="expand" title="전체 화면 (F)" aria-label="전체 화면"></button>
+ </div>
+</div>
+<div id="gap" hidden><span id="gapLabel"></span></div>
+<div id="toast" role="status"></div>
+<aside class="panel" id="lighting" aria-label="조명 설정" hidden>
+<header><strong>조명</strong><button id="dismiss" class="icon" data-icon="close" aria-label="조명 창 닫기"></button></header>
+<div class="times"><button data-mood="0">낮</button><button data-mood="1">저녁</button><button data-mood="2">취침 전</button></div>
+<div id="guideK">플로어등 2700K　·　간접광 2200K</div>
+<label for="s-main"><span>플로어등</span><output id="out-main"></output></label><input type="range" min="0" max="100" id="s-main" step="1"><label for="s-desk"><span>책상 뒤 간접등</span><output id="out-desk"></output></label><input type="range" min="0" max="100" id="s-desk" step="1"><label for="s-bed"><span>침대 헤드보드 뒤</span><output id="out-bed"></output></label><input type="range" min="0" max="100" id="s-bed" step="1"><label for="s-kitchen"><span>주방 간접등</span><output id="out-kitchen"></output></label><input type="range" min="0" max="100" id="s-kitchen" step="1"><label for="s-glow"><span><span id="lampName">테이블 램프</span></span><output id="out-glow"></output></label><input type="range" min="0" max="100" id="s-glow" step="1"><label for="s-spots"><span>천장 매입등</span><output id="out-spots"></output></label><input type="range" min="0" max="100" id="s-spots" step="1"><button id="litView">방 전체 조명 보기</button><small>빛의 세기는 예상값이에요. 제품별 조절 단계와 기존 주방등·매입등의 디밍 가능 여부는 다를 수 있어요.</small></aside>
+<div id="settings" class="panel" hidden>
+ <label for="height">눈높이 <output id="heightTxt">155 cm</output></label><input id="height" type="range" min="100" max="190" step="1" value="155">
+ <label for="fov">세로 시야각 <output id="fovTxt">68°</output></label><input id="fov" type="range" min="45" max="85" step="1" value="68">
+ <button id="reset">기본 시점으로</button>
+</div>
+<div class="bottom">
+ <div id="lensBar" class="group panel" role="group" aria-label="책상 시점" hidden>
+ <span class="caption">충전식</span>
+ <button data-shot="4" aria-pressed="true">같은 구도</button>
+ <button data-shot="0" aria-pressed="true">책상 전체</button>
+ <button data-shot="1" aria-pressed="false">앉아서</button>
+ <button data-shot="6">조명 뷰</button> <button data-shot="5">반대편</button><button data-shot="2" aria-pressed="false">위에서</button>
+ <button data-shot="3" aria-pressed="false">램프</button>
+ </div>
+ <div id="angles" class="panel group" hidden><button id="seaAngle" aria-pressed="true">바다 쪽</button><button id="pierAngle" aria-pressed="false">부두 쪽</button><button id="eastAngle" title="오른쪽 해안가 예상 전망 (8)" aria-pressed="false">오른쪽 ↗</button><button id="downAngle" aria-pressed="false">아래쪽 ↓</button><button aria-pressed="false" title="현관에서 출발해 오른쪽 바라보기 (P)" id="walk"><span>▶</span> 창가 걷기</button></div>
+ <div class="hints"><span><kbd>↑</kbd><kbd>↓</kbd>걷기</span><span><kbd>←</kbd><kbd>→</kbd>회전</span><span data-icon="mouse">드래그로 둘러보기</span></div>
+ <nav id="spots" aria-label="위치 바로가기" class="panel group">
+ <button data-icon="door" data-place="0">현관</button><button data-icon="room" data-place="1">거실</button><button data-icon="desk" data-place="2">책상</button><button data-icon="oven" data-place="3">주방</button><button data-icon="window" data-place="4">창가</button>
+  <button data-icon="ocean" data-place="5" class="current">오션뷰</button><button data-icon="eye" data-place="6">전체</button></nav>
+</div>
+<div class="panel mapcard" id="card" hidden>
+<header>평면도<button data-icon="minus" id="hideMap" aria-label="평면도 접기"></button></header>
+<div id="mapWrap"><canvas id="map" width="492" height="918" title="평면도에서 갈 곳을 누르세요" aria-label="평면도에서 원하는 위치로 이동"></canvas></div>
+</div>
+<div id="pad"><button data-key="ArrowUp" aria-label="앞으로">↑</button><button data-key="ArrowLeft" aria-label="왼쪽 회전">←</button><span>이동</span><button data-key="ArrowRight" aria-label="오른쪽 회전">→</button><button data-key="ArrowDown" aria-label="뒤로">↓</button></div>
+</section>
+<dialog id="compare"><button class="icon" id="exitCompare" data-icon="close" aria-label="비교 닫기"></button><h2>다섯 가지 거실</h2><a href="ivory.html" style="color:#734321;font-size:14px">티 살롱 의자 비교 ↗</a><p class="hintText">배치를 누르면 해당 공간을 3D로 둘러볼 수 있어요.</p><div id="cards"><button type="button" data-open="0"><img width="1440" height="918" alt="리스닝 라운지 입체 배치" src="views/3da418f6956fb753.jpg"><b>A　리스닝 라운지</b><em>주방 쪽 통로　84 cm</em><p>스피커와 턴테이블을 가까이 두고 혼자 음악 듣기 좋은 배치예요. 회전의자 옆은 약 94cm, 작은 테이블 앞은 84cm예요.</p></button><button type="button" data-open="1"><img width="1440" height="918" alt="2인 다이닝 입체 배치" src="views/8bf3f12a146960bb.jpg"><b>B　2인 다이닝</b><em>주방 쪽 통로　100 cm</em><p>80cm 원형 식탁 아래에 5 × 8ft 타원형 러그를 깔았어요. 창 쪽 의자를 35cm 빼면 에어론까지 약 20cm가 남아요.</p></button><button type="button" data-open="2"><img width="1440" height="918" alt="벤치 카페 입체 배치" src="views/3f23f394d9739cc5.jpg"><b>C　벤치 카페</b><em>주방 쪽 통로　103 cm</em><p>거울 아래 96.5cm 벤치와 원목 의자 사이에 76.2cm 원형 식탁을 놓았어요. 맞은편 의자를 35cm 빼면 통로가 약 68cm로 줄어요.</p></button><button type="button" data-open="3"><img width="1440" height="918" alt="베이 리딩룸 입체 배치" src="views/28b0d8f1522d2527.jpg"><b>D　베이 리딩룸</b><em>주방 쪽 통로　86 cm</em><p>코냑색 가죽 의자와 발받침을 창 쪽으로 두고 거울 아래에 낮은 책장을 놓았어요. 의자와 발받침 사이는 22.5cm예요. 수납장 문이 열리는 방향을 확인하세요.</p></button><button type="button" data-open="4"><img width="1440" height="918" alt="티 살롱 입체 배치" src="views/cc2c861c38e74fe4.jpg"><b>E　티 살롱</b><em>주방 쪽 통로　122 cm</em><p>크림색 셰르파 의자 두 개와 와인색 대리석 무늬 테이블을 마주 보게 놓았어요. 의자와 테이블 사이가 23.4cm라 옆으로 앉아야 해요. 식사보다는 차를 마시기 좋아요.</p></button><section class="info"><h3>치수 읽는 법</h3><p>같은 시점에서 가구만 바꿨어요. 주방 쪽 통로는 가장 가까운 가구에서 닫힌 주방 손잡이까지의 가로 거리예요. 러그는 포함하지 않았어요.</p><p>창가 폭 327.7cm, 주방 앞 폭 287cm를 적용했어요. 현관과 수납장 문을 열 때, 가전 문을 내릴 때의 여유는 별도로 확인해야 해요.</p><p>판매 규격에 맞춘 예상도예요. 세부 디자인과 조명 밝기는 근사값이에요. 상세 치수는 각 배치에서 확인할 수 있어요.</p></section></div></dialog>
+<dialog id="help">
+ <button class="icon" id="close" aria-label="닫기" data-icon="close"></button>
+ <h2>Room Study에서 둘러보기</h2>
+ <p>상단의 조명 버튼을 누르면 낮, 저녁, 취침 전을 고르고 각 조명의 밝기를 따로 조절할 수 있어요. L로 시간을 바꾸고 J로 테이블 램프를 끄거나 켜세요.</p>
+
+ <p><b>2인 다이닝</b>은 지름 80cm 식탁에 의자 두 개를 붙였어요. 창가 쪽 식탁 의자와 책상 의자 사이는 약 55cm예요.</p>
+ <dl class="desktopList" style="margin-top:15px">
+ <div><dt>다음 배치 · 낮과 저녁</dt><dd>B &nbsp; · &nbsp; L</dd></div>
+ <div><dt>앞으로 · 뒤로</dt><dd>↑ ↓ &nbsp; 또는 &nbsp; W S</dd></div>
+ <div><dt>좌우로 회전</dt><dd>← → &nbsp; 또는 &nbsp; Q E</dd></div>
+ <div><dt>옆으로 이동</dt><dd>A D</dd></div>
+ <div><dt>시선 바꾸기</dt><dd>드래그 &nbsp; 또는 &nbsp; I K</dd></div>
+ <div><dt>천천히 걷기</dt><dd>Shift + 이동</dd></div>
+ <div><dt>맑은 날로 전환</dt><dd>C</dd></div>
+ <div><dt>현관에서 창가까지 걷기</dt><dd>P</dd></div><div><dt>오른쪽 전망 · 좌우 이동</dt><dd>8 &nbsp; · &nbsp; A D</dd></div><div><dt>오션뷰 전환 · 치수 보기</dt><dd>V &nbsp; · &nbsp; G</dd></div><div><dt>위치 바로가기</dt><dd>1 – 7 &nbsp; · &nbsp; 현관은 Home</dd></div>
+ <div><dt>평면도 · 전체 화면 · 메뉴 숨기기</dt><dd>M &nbsp; F &nbsp; H</dd></div>
+ </dl>
+ <p>평면도에서 바닥을 누르면 바로 이동해요. 화면을 드래그해 위아래를 보거나, 눈 모양 버튼으로 앉았을 때의 높이를 맞춰 보세요.</p>
+ <p>실측한 생활공간과 현관까지 걸어볼 수 있어요. 의자는 허먼밀러 에어론 B 미네랄을 참고해 만든 모델이에요. P로 현관에서 창가로 걸어갈 수 있어요. V로 네 방향을 차례대로 보고 8을 누르면 오른쪽으로 돌아봐요. 창문을 따라 A와 D로 움직이면 가까운 차와 건물이 먼 언덕보다 많이 움직여요. 맑은 날은 사진과 지도를 바탕으로 만든 입체 예상도예요. 오른쪽 시가지와 창 아래, 건물의 거리와 높이는 추정치예요. 저녁 풍경은 시뮬레이션이에요. 가구와 러그는 판매 규격을 참고했으며 빛과 마감은 예상한 모습이에요.</p>
+ <button id="go">계속 둘러보기</button>
+</dialog>
+<div id="splash"><div><b>ROOM STUDY</b><em></em><span id="progress">실내 공간을 불러오는 중이에요</span></div></div>
+<dialog id="measures" aria-label="평면도와 제품 치수">
+<button class="icon" id="scaleClose" aria-label="닫기" data-icon="close"></button>
+<h2>실측 평면도와 가구 치수</h2>
+<p class="intro onlyA">A　리스닝 라운지　·　주방 통로 약 84cm　·　오디오장 양끝은 약 9.5cm</p>
+<p class="intro onlyB">B　2인 다이닝　·　러그 152.4 × 243.8cm　·　주방 통로 약 100cm</p>
+<p class="intro onlyC">C　벤치 카페　·　주방 통로 약 103cm</p><p class="intro onlyD">D　베이 리딩룸　·　주방 통로 약 86cm</p><p class="intro onlyE">E　티 살롱　·　주방 통로 약 122cm</p><div class="layout"><div>
+<svg class="drawing onlyA" role="img" aria-label="실측 수치와 배치 평면도" viewBox="-72 -80 470 812" xmlns="http://www.w3.org/2000/svg"><g font-family="Arial,Apple SD Gothic Neo,sans-serif" font-size="15" text-anchor="middle">
+<path d="M0 0L327.66 -20.32V159.35H350.52V501.706H277.416V653.627H87.897V697.62H14.1V524.86H0Z" stroke="#554433" stroke-width="4" fill="#f1ece1"/>
+ <path d="M89.66 -5.56L319.66 -19.824" stroke="#84a8aa" stroke-width="5"/><path d="M327.66 3V108.55M0 442.3V520.96" stroke="#a6b1a5" stroke-width="5"/>
+ <path d="M162.827 653.627H254.498" stroke="white" stroke-width="7"/>
+ <text x="208" y="671" font-size="16" font-weight="bold">현관</text>
+ <rect x="287.02" y="159.35" width="63.5" height="342.36" fill="#dac9b3" stroke="#ae9579"/>
+ <rect x="289" y="191" width="59" height="76" fill="#a0998d" rx="2"/>
+ <g fill="none" stroke="#756e67" stroke-width="1.7">
+ <circle cx="305" cy="211" r="10"/><circle cx="333" cy="211" r="9"/><circle cx="305" cy="245" r="11"/><circle cx="333" cy="245" r="10"/></g>
+ <rect x="298" y="307" width="43" height="59" rx="3" fill="#adb8b7"/>
+ <rect x="287.02" y="438.856" width="63.5" height="62.85" rx="1" fill="#cab498" stroke="#977d60"/>
+ <path d="M284.02 445V477" stroke="#806445" stroke-width="3"/>
+ <text x="319" y="474" font-size="14">냉장고</text>
+ <path d="M287.02 159.35V108.55H327.66" fill="none" stroke="#9c613f" stroke-dasharray="4 4"/>
+ <text x="308" y="139" font-size="12">40.6</text>
+ <rect x="3" y="3.1" width="26.67" height="177.8" rx="3" fill="#cab699"/>
+ <rect x="10" y="11.355" width="206.36" height="161.29" rx="6" fill="#fffdf8" stroke="#b19d84"/>
+ <rect x="132" y="11.355" width="84.36" height="161.29" rx="6" fill="#e9dac5"/>
+ <rect x="16" y="22" width="38" height="67" rx="8" fill="#efeae2"/><rect x="16" y="95" width="38" height="67" rx="8" fill="#efeae2"/>
+ <text x="125" y="86" font-weight="bold" font-size="17">Elliot 퀸</text>
+ <text x="125" y="107" font-size="14">177.8 × 213.4</text>
+ <rect x="5" y="180.9" width="76.2" height="152.4" rx="3" fill="#d2b087" stroke="#a68c70"/>
+ <rect x="8" y="242.725" width="21.5" height="28.75" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/>
+ <rect x="20.25" y="221.44" width="5.75" height="71.32" rx="1" fill="#433b34"/>
+ <g transform="translate(31.861 310.571) rotate(-18)"><rect x="-16.7" y="-13.64" width="18.9" height="27.28" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/><rect x="-5.56" y="-17.6755" width="5.56" height="35.351" rx="1" fill="#433b34"/></g>
+
+ <text x="49" y="263">책상</text>
+ <rect x="87.75" y="222.81" width="62.41" height="68.58" rx="21" stroke="#849189" fill="#d6d6c8"/>
+ <text x="119" y="262" font-size="13">Aeron</text>
+ <text x="205" y="13" fill="#5b7979">창가</text>
+ <path d="M0 0H327.66M109.22 -6.773H-42M109.22 653.627H-42" stroke="#ab7552" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+ <g fill="#995337"><circle cx="109.22" cy="-6.773" r="3"/><circle cx="109.22" cy="653.627" r="3"/></g>
+<path d="M0 0V-49M327.66 -20.32V-49M327.66 -20.32h31M327.66 0h31M354 -20.32V0" stroke="#995337" stroke-width="1.15" fill="none"/><text x="375" y="-5" fill="#995337" font-size="14">20.3</text>
+<g transform="translate(163.83 -45.0) rotate(0)" fill="#995337"><path d="M-163.83 0h327.66M-163.83 -4v8M163.83 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">327.7</text></g>
+<g transform="translate(-39.0 323.42699999999996) rotate(-90)" fill="#995337"><path d="M-330.2 0h660.4M-330.2 -4v8M330.2 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">660.4</text></g>
+<g transform="translate(143.51 201.0) rotate(0)" fill="#995337"><path d="M-143.51 0h287.02M-143.51 -4v8M143.51 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">287.0</text></g>
+<g transform="translate(125.362 680.0) rotate(0)" fill="#995337"><path d="M-37.464999999999996 0h74.92999999999999M-37.464999999999996 -4v8M37.464999999999996 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">74.9</text></g>
+<g transform="translate(251.69 166.0) rotate(0)" fill="#226456"><path d="M-35.329999999999984 0h70.65999999999997M-35.329999999999984 -4v8M35.329999999999984 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">70.7</text></g>
+<path d="M87.897 653.627V683M162.827 653.627V683" stroke="#995337" stroke-width="1.1"/>
+<circle cx="144" cy="432" r="91.44" fill="#e7dcc7" stroke="#d8c9b1"/>
+  <rect x="3" y="342.815" width="40.005" height="89.992" rx="4" fill="#845539"/>
+  <circle cx="23.5" cy="410" r="15" fill="#493b30"/><circle cx="23.5" cy="410" r="4" fill="#ddd3b6"/>
+  <rect x="21" y="349.2" width="15" height="26" rx="4" fill="#b7926f"/>
+  <path d="M-5 333.30h47M-5 442.3h41" stroke="#226456" stroke-dasharray="3 3"/>
+  <g transform="translate(145 451) rotate(-27)">
+  <circle r="45.72" fill="#fffdf8" stroke="#b8a38c" stroke-width="1.7"/>
+  <path d="M-35 -10 A36 36 0 1 0 35 -10" fill="none" stroke="#cebaa2" stroke-width="13"/>
+  <rect x="-22" y="10" width="44" height="13" rx="6" fill="#baa389"/></g>
+  <text x="145" y="450" font-size="13">회전의자</text>
+  <circle cx="180" cy="389" r="20" fill="#80573c"/><circle cx="180" cy="389" r="8" fill="#b7d6e8" stroke="#436976" stroke-width="1.2"/>
+  <text x="36" y="479">수납장</text>
+<g transform="translate(-10.0 387.8115) rotate(-90)" fill="#226456"><path d="M-54.511499999999984 0h109.02299999999997M-54.511499999999984 -4v8M54.511499999999984 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">109.0</text></g>
+<g transform="translate(242.01 389.0) rotate(0)" fill="#226456"><path d="M-42.00999999999999 0h84.01999999999998M-42.00999999999999 -4v8M42.00999999999999 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">84.0</text></g>
+<g transform="translate(237.16049999999998 451.0) rotate(0)" fill="#226456"><path d="M-46.8595 0h93.719M-46.8595 -4v8M46.8595 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">93.7</text></g>
+<g transform="translate(145.0 575.0985) rotate(-90)" fill="#226456"><path d="M-78.52849999999998 0h157.05699999999996M-78.52849999999998 -4v8M78.52849999999998 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">157.1</text></g>
+<text x="210" y="613" font-size="14">현관 앞</text>
+ <circle cx="36" cy="549" r="14" fill="#39342f" stroke="#be9055"/><text x="164" y="725" font-size="13"><tspan fill="#995337">실측</tspan><tspan fill="#88725d">　/　</tspan><tspan fill="#226456">계산한 거리</tspan><tspan fill="#88725d">　·　cm</tspan></text></g></svg>
+<svg class="drawing onlyB" role="img" aria-label="실측 수치와 배치 평면도" viewBox="-72 -80 470 812" xmlns="http://www.w3.org/2000/svg"><g font-family="Arial,Apple SD Gothic Neo,sans-serif" font-size="15" text-anchor="middle">
+<path d="M0 0L327.66 -20.32V159.35H350.52V501.706H277.416V653.627H87.897V697.62H14.1V524.86H0Z" stroke="#554433" stroke-width="4" fill="#f1ece1"/>
+ <path d="M89.66 -5.56L319.66 -19.824" stroke="#84a8aa" stroke-width="5"/><path d="M327.66 3V108.55M0 442.3V520.96" stroke="#a6b1a5" stroke-width="5"/>
+ <path d="M162.827 653.627H254.498" stroke="white" stroke-width="7"/>
+ <text x="208" y="671" font-size="16" font-weight="bold">현관</text>
+ <rect x="287.02" y="159.35" width="63.5" height="342.36" fill="#dac9b3" stroke="#ae9579"/>
+ <rect x="289" y="191" width="59" height="76" fill="#a0998d" rx="2"/>
+ <g fill="none" stroke="#756e67" stroke-width="1.7">
+ <circle cx="305" cy="211" r="10"/><circle cx="333" cy="211" r="9"/><circle cx="305" cy="245" r="11"/><circle cx="333" cy="245" r="10"/></g>
+ <rect x="298" y="307" width="43" height="59" rx="3" fill="#adb8b7"/>
+ <rect x="287.02" y="438.856" width="63.5" height="62.85" rx="1" fill="#cab498" stroke="#977d60"/>
+ <path d="M284.02 445V477" stroke="#806445" stroke-width="3"/>
+ <text x="319" y="474" font-size="14">냉장고</text>
+ <path d="M287.02 159.35V108.55H327.66" fill="none" stroke="#9c613f" stroke-dasharray="4 4"/>
+ <text x="308" y="139" font-size="12">40.6</text>
+ <rect x="3" y="3.1" width="26.67" height="177.8" rx="3" fill="#cab699"/>
+ <rect x="10" y="11.355" width="206.36" height="161.29" rx="6" fill="#fffdf8" stroke="#b19d84"/>
+ <rect x="132" y="11.355" width="84.36" height="161.29" rx="6" fill="#e9dac5"/>
+ <rect x="16" y="22" width="38" height="67" rx="8" fill="#efeae2"/><rect x="16" y="95" width="38" height="67" rx="8" fill="#efeae2"/>
+ <text x="125" y="86" font-weight="bold" font-size="17">Elliot 퀸</text>
+ <text x="125" y="107" font-size="14">177.8 × 213.4</text>
+ <rect x="5" y="180.9" width="76.2" height="152.4" rx="3" fill="#d2b087" stroke="#a68c70"/>
+ <rect x="8" y="242.725" width="21.5" height="28.75" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/>
+ <rect x="20.25" y="221.44" width="5.75" height="71.32" rx="1" fill="#433b34"/>
+ <g transform="translate(31.861 310.571) rotate(-18)"><rect x="-16.7" y="-13.64" width="18.9" height="27.28" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/><rect x="-5.56" y="-17.6755" width="5.56" height="35.351" rx="1" fill="#433b34"/></g>
+
+ <text x="49" y="263">책상</text>
+ <rect x="87.75" y="222.81" width="62.41" height="68.58" rx="21" stroke="#849189" fill="#d6d6c8"/>
+ <text x="119" y="262" font-size="13">Aeron</text>
+ <text x="205" y="13" fill="#5b7979">창가</text>
+ <path d="M0 0H327.66M109.22 -6.773H-42M109.22 653.627H-42" stroke="#ab7552" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+ <g fill="#995337"><circle cx="109.22" cy="-6.773" r="3"/><circle cx="109.22" cy="653.627" r="3"/></g>
+<path d="M0 0V-49M327.66 -20.32V-49M327.66 -20.32h31M327.66 0h31M354 -20.32V0" stroke="#995337" stroke-width="1.15" fill="none"/><text x="375" y="-5" fill="#995337" font-size="14">20.3</text>
+<g transform="translate(163.83 -45.0) rotate(0)" fill="#995337"><path d="M-163.83 0h327.66M-163.83 -4v8M163.83 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">327.7</text></g>
+<g transform="translate(-39.0 323.42699999999996) rotate(-90)" fill="#995337"><path d="M-330.2 0h660.4M-330.2 -4v8M330.2 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">660.4</text></g>
+<g transform="translate(143.51 201.0) rotate(0)" fill="#995337"><path d="M-143.51 0h287.02M-143.51 -4v8M143.51 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">287.0</text></g>
+<g transform="translate(125.362 680.0) rotate(0)" fill="#995337"><path d="M-37.464999999999996 0h74.92999999999999M-37.464999999999996 -4v8M37.464999999999996 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">74.9</text></g>
+<g transform="translate(251.69 166.0) rotate(0)" fill="#226456"><path d="M-35.329999999999984 0h70.65999999999997M-35.329999999999984 -4v8M35.329999999999984 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">70.7</text></g>
+<path d="M87.897 653.627V683M162.827 653.627V683" stroke="#995337" stroke-width="1.1"/>
+<ellipse cx="144" cy="432" rx="76.2" ry="121.92" fill="#edddc3" stroke="#bca37e" stroke-width="1.7"/><ellipse cx="144" cy="432" rx="70" ry="112" fill="none" stroke="#bca37e"/>
+<g stroke="#76543d" stroke-width="2" fill="#fff9ee">
+  <rect x="118.727" y="346.314" width="50.546" height="55.372" rx="13"/>
+  <rect x="118.727" y="462.314" width="50.546" height="55.372" rx="13"/>
+  <circle cx="144" cy="432" r="40.005" fill="#fffef6" stroke="#c9ab8d"/>
+  <circle cx="144" cy="432" r="8" fill="#b7d6e8" stroke="#436976" stroke-width="1.2"/></g><text x="144" y="459" font-size="12">Ø 80.0</text>
+  <rect x="118.727" y="311.314" width="50.546" height="55.372" stroke="#a57956" stroke-width="1.5" stroke-dasharray="4 4" rx="13" fill="none"/>
+  <text x="226" y="325" fill="#975b3c" font-size="13">35cm 뺀 위치</text>
+<g transform="translate(139.0 318.852) rotate(-90)" fill="#226456"><path d="M-27.462000000000018 0h54.924000000000035M-27.462000000000018 -4v8M27.462000000000018 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">54.9</text></g>
+<g transform="translate(234.0125 432.0) rotate(0)" fill="#226456"><path d="M-50.00749999999999 0h100.01499999999999M-50.00749999999999 -4v8M50.00749999999999 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">100.0</text></g>
+<g transform="translate(144.0 585.6565) rotate(-90)" fill="#226456"><path d="M-67.97049999999996 0h135.94099999999992M-67.97049999999996 -4v8M67.97049999999996 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">135.9</text></g>
+<text x="210" y="613" font-size="14">현관 앞</text>
+ <circle cx="36" cy="549" r="14" fill="#39342f" stroke="#be9055"/><text x="164" y="725" font-size="13"><tspan fill="#995337">실측</tspan><tspan fill="#88725d">　/　</tspan><tspan fill="#226456">계산한 거리</tspan><tspan fill="#88725d">　·　cm</tspan></text></g></svg>
+<svg class="drawing onlyC" role="img" aria-label="실측 수치와 배치 평면도" viewBox="-72 -80 470 812" xmlns="http://www.w3.org/2000/svg"><g font-family="Arial,Apple SD Gothic Neo,sans-serif" font-size="15" text-anchor="middle">
+<path d="M0 0L327.66 -20.32V159.35H350.52V501.706H277.416V653.627H87.897V697.62H14.1V524.86H0Z" stroke="#554433" stroke-width="4" fill="#f1ece1"/>
+ <path d="M89.66 -5.56L319.66 -19.824" stroke="#84a8aa" stroke-width="5"/><path d="M327.66 3V108.55M0 442.3V520.96" stroke="#a6b1a5" stroke-width="5"/>
+ <path d="M162.827 653.627H254.498" stroke="white" stroke-width="7"/>
+ <text x="208" y="671" font-size="16" font-weight="bold">현관</text>
+ <rect x="287.02" y="159.35" width="63.5" height="342.36" fill="#dac9b3" stroke="#ae9579"/>
+ <rect x="289" y="191" width="59" height="76" fill="#a0998d" rx="2"/>
+ <g fill="none" stroke="#756e67" stroke-width="1.7">
+ <circle cx="305" cy="211" r="10"/><circle cx="333" cy="211" r="9"/><circle cx="305" cy="245" r="11"/><circle cx="333" cy="245" r="10"/></g>
+ <rect x="298" y="307" width="43" height="59" rx="3" fill="#adb8b7"/>
+ <rect x="287.02" y="438.856" width="63.5" height="62.85" rx="1" fill="#cab498" stroke="#977d60"/>
+ <path d="M284.02 445V477" stroke="#806445" stroke-width="3"/>
+ <text x="319" y="474" font-size="14">냉장고</text>
+ <path d="M287.02 159.35V108.55H327.66" fill="none" stroke="#9c613f" stroke-dasharray="4 4"/>
+ <text x="308" y="139" font-size="12">40.6</text>
+ <rect x="3" y="3.1" width="26.67" height="177.8" rx="3" fill="#cab699"/>
+ <rect x="10" y="11.355" width="206.36" height="161.29" rx="6" fill="#fffdf8" stroke="#b19d84"/>
+ <rect x="132" y="11.355" width="84.36" height="161.29" rx="6" fill="#e9dac5"/>
+ <rect x="16" y="22" width="38" height="67" rx="8" fill="#efeae2"/><rect x="16" y="95" width="38" height="67" rx="8" fill="#efeae2"/>
+ <text x="125" y="86" font-weight="bold" font-size="17">Elliot 퀸</text>
+ <text x="125" y="107" font-size="14">177.8 × 213.4</text>
+ <rect x="5" y="180.9" width="76.2" height="152.4" rx="3" fill="#d2b087" stroke="#a68c70"/>
+ <rect x="8" y="242.725" width="21.5" height="28.75" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/>
+ <rect x="20.25" y="221.44" width="5.75" height="71.32" rx="1" fill="#433b34"/>
+ <g transform="translate(31.861 310.571) rotate(-18)"><rect x="-16.7" y="-13.64" width="18.9" height="27.28" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/><rect x="-5.56" y="-17.6755" width="5.56" height="35.351" rx="1" fill="#433b34"/></g>
+
+ <text x="49" y="263">책상</text>
+ <rect x="87.75" y="222.81" width="62.41" height="68.58" rx="21" stroke="#849189" fill="#d6d6c8"/>
+ <text x="119" y="262" font-size="13">Aeron</text>
+ <text x="205" y="13" fill="#5b7979">창가</text>
+ <path d="M0 0H327.66M109.22 -6.773H-42M109.22 653.627H-42" stroke="#ab7552" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+ <g fill="#995337"><circle cx="109.22" cy="-6.773" r="3"/><circle cx="109.22" cy="653.627" r="3"/></g>
+<path d="M0 0V-49M327.66 -20.32V-49M327.66 -20.32h31M327.66 0h31M354 -20.32V0" stroke="#995337" stroke-width="1.15" fill="none"/><text x="375" y="-5" fill="#995337" font-size="14">20.3</text>
+<g transform="translate(163.83 -45.0) rotate(0)" fill="#995337"><path d="M-163.83 0h327.66M-163.83 -4v8M163.83 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">327.7</text></g>
+<g transform="translate(-39.0 323.42699999999996) rotate(-90)" fill="#995337"><path d="M-330.2 0h660.4M-330.2 -4v8M330.2 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">660.4</text></g>
+<g transform="translate(143.51 201.0) rotate(0)" fill="#995337"><path d="M-143.51 0h287.02M-143.51 -4v8M143.51 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">287.0</text></g>
+<g transform="translate(125.362 680.0) rotate(0)" fill="#995337"><path d="M-37.464999999999996 0h74.92999999999999M-37.464999999999996 -4v8M37.464999999999996 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">74.9</text></g>
+<g transform="translate(251.69 166.0) rotate(0)" fill="#226456"><path d="M-35.329999999999984 0h70.65999999999997M-35.329999999999984 -4v8M35.329999999999984 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">70.7</text></g>
+<path d="M87.897 653.627V683M162.827 653.627V683" stroke="#995337" stroke-width="1.1"/>
+<rect x="5" y="339.54" width="55.88" height="96.52" rx="10" fill="#ce9566" stroke="#745940" stroke-width="1.3"/><rect x="128.66" y="362.6" width="52.68" height="50.8" rx="9" fill="#cbb296" stroke="#745940" stroke-width="1.3"/><circle cx="94.5" cy="388" r="38.1" fill="#f8ead4" stroke="#866753" stroke-width="1.2"/><circle cx="94.5" cy="388" r="8" fill="#bdd7e5" stroke="#47616b"/><text x="29" y="393" font-size="13" fill="#3e332c">벤치</text><text x="147" y="393" font-size="13" fill="#3e332c">의자</text><g stroke="#226456" stroke-width="1.7" fill="none"><path d="M181.34,388H284M181.34,384v8M284,384v8"/></g><rect x="213.68" y="378" width="38" height="19" rx="2" fill="white"/><text x="232.68" y="393.2" fill="#226456" font-size="14" font-weight="bold">102.7</text><text x="89" y="443" font-size="13" fill="#3e332c">Ø 76</text><rect x="163.66" y="362.6" width="52.68" height="50.8" fill="none" stroke="#ab6e39" stroke-width="1.3" stroke-dasharray="4 4" rx="10"/><text x="216" y="432" font-size="13" fill="#3e332c">35cm 뺄 때</text><circle cx="36" cy="549" r="14" fill="#39342f" stroke="#be9055"/><text x="164" y="725" font-size="13"><tspan fill="#995337">실측</tspan><tspan fill="#88725d">　/　</tspan><tspan fill="#226456">계산한 거리</tspan><tspan fill="#88725d">　·　cm</tspan></text></g></svg><svg class="drawing onlyD" role="img" aria-label="실측 수치와 배치 평면도" viewBox="-72 -80 470 812" xmlns="http://www.w3.org/2000/svg"><g font-family="Arial,Apple SD Gothic Neo,sans-serif" font-size="15" text-anchor="middle">
+<path d="M0 0L327.66 -20.32V159.35H350.52V501.706H277.416V653.627H87.897V697.62H14.1V524.86H0Z" stroke="#554433" stroke-width="4" fill="#f1ece1"/>
+ <path d="M89.66 -5.56L319.66 -19.824" stroke="#84a8aa" stroke-width="5"/><path d="M327.66 3V108.55M0 442.3V520.96" stroke="#a6b1a5" stroke-width="5"/>
+ <path d="M162.827 653.627H254.498" stroke="white" stroke-width="7"/>
+ <text x="208" y="671" font-size="16" font-weight="bold">현관</text>
+ <rect x="287.02" y="159.35" width="63.5" height="342.36" fill="#dac9b3" stroke="#ae9579"/>
+ <rect x="289" y="191" width="59" height="76" fill="#a0998d" rx="2"/>
+ <g fill="none" stroke="#756e67" stroke-width="1.7">
+ <circle cx="305" cy="211" r="10"/><circle cx="333" cy="211" r="9"/><circle cx="305" cy="245" r="11"/><circle cx="333" cy="245" r="10"/></g>
+ <rect x="298" y="307" width="43" height="59" rx="3" fill="#adb8b7"/>
+ <rect x="287.02" y="438.856" width="63.5" height="62.85" rx="1" fill="#cab498" stroke="#977d60"/>
+ <path d="M284.02 445V477" stroke="#806445" stroke-width="3"/>
+ <text x="319" y="474" font-size="14">냉장고</text>
+ <path d="M287.02 159.35V108.55H327.66" fill="none" stroke="#9c613f" stroke-dasharray="4 4"/>
+ <text x="308" y="139" font-size="12">40.6</text>
+ <rect x="3" y="3.1" width="26.67" height="177.8" rx="3" fill="#cab699"/>
+ <rect x="10" y="11.355" width="206.36" height="161.29" rx="6" fill="#fffdf8" stroke="#b19d84"/>
+ <rect x="132" y="11.355" width="84.36" height="161.29" rx="6" fill="#e9dac5"/>
+ <rect x="16" y="22" width="38" height="67" rx="8" fill="#efeae2"/><rect x="16" y="95" width="38" height="67" rx="8" fill="#efeae2"/>
+ <text x="125" y="86" font-weight="bold" font-size="17">Elliot 퀸</text>
+ <text x="125" y="107" font-size="14">177.8 × 213.4</text>
+ <rect x="5" y="180.9" width="76.2" height="152.4" rx="3" fill="#d2b087" stroke="#a68c70"/>
+ <rect x="8" y="242.725" width="21.5" height="28.75" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/>
+ <rect x="20.25" y="221.44" width="5.75" height="71.32" rx="1" fill="#433b34"/>
+ <g transform="translate(31.861 310.571) rotate(-18)"><rect x="-16.7" y="-13.64" width="18.9" height="27.28" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/><rect x="-5.56" y="-17.6755" width="5.56" height="35.351" rx="1" fill="#433b34"/></g>
+
+ <text x="49" y="263">책상</text>
+ <rect x="87.75" y="222.81" width="62.41" height="68.58" rx="21" stroke="#849189" fill="#d6d6c8"/>
+ <text x="119" y="262" font-size="13">Aeron</text>
+ <text x="205" y="13" fill="#5b7979">창가</text>
+ <path d="M0 0H327.66M109.22 -6.773H-42M109.22 653.627H-42" stroke="#ab7552" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+ <g fill="#995337"><circle cx="109.22" cy="-6.773" r="3"/><circle cx="109.22" cy="653.627" r="3"/></g>
+<path d="M0 0V-49M327.66 -20.32V-49M327.66 -20.32h31M327.66 0h31M354 -20.32V0" stroke="#995337" stroke-width="1.15" fill="none"/><text x="375" y="-5" fill="#995337" font-size="14">20.3</text>
+<g transform="translate(163.83 -45.0) rotate(0)" fill="#995337"><path d="M-163.83 0h327.66M-163.83 -4v8M163.83 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">327.7</text></g>
+<g transform="translate(-39.0 323.42699999999996) rotate(-90)" fill="#995337"><path d="M-330.2 0h660.4M-330.2 -4v8M330.2 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">660.4</text></g>
+<g transform="translate(143.51 201.0) rotate(0)" fill="#995337"><path d="M-143.51 0h287.02M-143.51 -4v8M143.51 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">287.0</text></g>
+<g transform="translate(125.362 680.0) rotate(0)" fill="#995337"><path d="M-37.464999999999996 0h74.92999999999999M-37.464999999999996 -4v8M37.464999999999996 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">74.9</text></g>
+<g transform="translate(251.69 166.0) rotate(0)" fill="#226456"><path d="M-35.329999999999984 0h70.65999999999997M-35.329999999999984 -4v8M35.329999999999984 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">70.7</text></g>
+<path d="M87.897 653.627V683M162.827 653.627V683" stroke="#995337" stroke-width="1.1"/>
+<rect x="79.31" y="346.56" width="119.38" height="182.88" rx="16" fill="#ded2b4" stroke="#745940" stroke-width="1.3"/><rect x="4" y="343.28" width="30.48" height="91.44" rx="2" fill="#98704b" stroke="#745940" stroke-width="1.3"/><rect x="84.5" y="433" width="85" height="90" rx="16" fill="#cf926b" stroke="#745940" stroke-width="1.3"/><rect x="95.5" y="357.5" width="63" height="53" rx="8" fill="#deb191" stroke="#745940" stroke-width="1.3"/><circle cx="178" cy="421" r="19.685" fill="#f8ead4" stroke="#866753" stroke-width="1.2"/><circle cx="178" cy="421" r="7.75" fill="#bdd7e5" stroke="#47616b"/><text x="127" y="387" font-size="13" fill="#3e332c">발받침</text><text x="127" y="480" font-size="13" fill="#3e332c">라운지체어</text><g stroke="#226456" stroke-width="1.7" fill="none"><path d="M197.685,421H284M197.685,417v8M284,417v8"/></g><rect x="221.8525" y="411" width="38" height="19" rx="2" fill="white"/><text x="240.8525" y="426.2" fill="#226456" font-size="14" font-weight="bold">86.3</text><text x="125" y="553" font-size="13" fill="#3e332c">창가 방향 ↑</text><circle cx="36" cy="549" r="14" fill="#39342f" stroke="#be9055"/><text x="164" y="725" font-size="13"><tspan fill="#995337">실측</tspan><tspan fill="#88725d">　/　</tspan><tspan fill="#226456">계산한 거리</tspan><tspan fill="#88725d">　·　cm</tspan></text></g></svg><svg class="drawing onlyE" role="img" aria-label="실측 수치와 배치 평면도" viewBox="-72 -80 470 812" xmlns="http://www.w3.org/2000/svg"><g font-family="Arial,Apple SD Gothic Neo,sans-serif" font-size="15" text-anchor="middle">
+<path d="M0 0L327.66 -20.32V159.35H350.52V501.706H277.416V653.627H87.897V697.62H14.1V524.86H0Z" stroke="#554433" stroke-width="4" fill="#f1ece1"/>
+ <path d="M89.66 -5.56L319.66 -19.824" stroke="#84a8aa" stroke-width="5"/><path d="M327.66 3V108.55M0 442.3V520.96" stroke="#a6b1a5" stroke-width="5"/>
+ <path d="M162.827 653.627H254.498" stroke="white" stroke-width="7"/>
+ <text x="208" y="671" font-size="16" font-weight="bold">현관</text>
+ <rect x="287.02" y="159.35" width="63.5" height="342.36" fill="#dac9b3" stroke="#ae9579"/>
+ <rect x="289" y="191" width="59" height="76" fill="#a0998d" rx="2"/>
+ <g fill="none" stroke="#756e67" stroke-width="1.7">
+ <circle cx="305" cy="211" r="10"/><circle cx="333" cy="211" r="9"/><circle cx="305" cy="245" r="11"/><circle cx="333" cy="245" r="10"/></g>
+ <rect x="298" y="307" width="43" height="59" rx="3" fill="#adb8b7"/>
+ <rect x="287.02" y="438.856" width="63.5" height="62.85" rx="1" fill="#cab498" stroke="#977d60"/>
+ <path d="M284.02 445V477" stroke="#806445" stroke-width="3"/>
+ <text x="319" y="474" font-size="14">냉장고</text>
+ <path d="M287.02 159.35V108.55H327.66" fill="none" stroke="#9c613f" stroke-dasharray="4 4"/>
+ <text x="308" y="139" font-size="12">40.6</text>
+ <rect x="3" y="3.1" width="26.67" height="177.8" rx="3" fill="#cab699"/>
+ <rect x="10" y="11.355" width="206.36" height="161.29" rx="6" fill="#fffdf8" stroke="#b19d84"/>
+ <rect x="132" y="11.355" width="84.36" height="161.29" rx="6" fill="#e9dac5"/>
+ <rect x="16" y="22" width="38" height="67" rx="8" fill="#efeae2"/><rect x="16" y="95" width="38" height="67" rx="8" fill="#efeae2"/>
+ <text x="125" y="86" font-weight="bold" font-size="17">Elliot 퀸</text>
+ <text x="125" y="107" font-size="14">177.8 × 213.4</text>
+ <rect x="5" y="180.9" width="76.2" height="152.4" rx="3" fill="#d2b087" stroke="#a68c70"/>
+ <rect x="8" y="242.725" width="21.5" height="28.75" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/>
+ <rect x="20.25" y="221.44" width="5.75" height="71.32" rx="1" fill="#433b34"/>
+ <g transform="translate(31.861 310.571) rotate(-18)"><rect x="-16.7" y="-13.64" width="18.9" height="27.28" rx="1.6" fill="#e9e6e0" stroke="#9a8e83"/><rect x="-5.56" y="-17.6755" width="5.56" height="35.351" rx="1" fill="#433b34"/></g>
+
+ <text x="49" y="263">책상</text>
+ <rect x="87.75" y="222.81" width="62.41" height="68.58" rx="21" stroke="#849189" fill="#d6d6c8"/>
+ <text x="119" y="262" font-size="13">Aeron</text>
+ <text x="205" y="13" fill="#5b7979">창가</text>
+ <path d="M0 0H327.66M109.22 -6.773H-42M109.22 653.627H-42" stroke="#ab7552" stroke-width="1.2" fill="none" stroke-dasharray="4 4"/>
+ <g fill="#995337"><circle cx="109.22" cy="-6.773" r="3"/><circle cx="109.22" cy="653.627" r="3"/></g>
+<path d="M0 0V-49M327.66 -20.32V-49M327.66 -20.32h31M327.66 0h31M354 -20.32V0" stroke="#995337" stroke-width="1.15" fill="none"/><text x="375" y="-5" fill="#995337" font-size="14">20.3</text>
+<g transform="translate(163.83 -45.0) rotate(0)" fill="#995337"><path d="M-163.83 0h327.66M-163.83 -4v8M163.83 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">327.7</text></g>
+<g transform="translate(-39.0 323.42699999999996) rotate(-90)" fill="#995337"><path d="M-330.2 0h660.4M-330.2 -4v8M330.2 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">660.4</text></g>
+<g transform="translate(143.51 201.0) rotate(0)" fill="#995337"><path d="M-143.51 0h287.02M-143.51 -4v8M143.51 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-21.25" y="-9.5" width="42.5" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">287.0</text></g>
+<g transform="translate(125.362 680.0) rotate(0)" fill="#995337"><path d="M-37.464999999999996 0h74.92999999999999M-37.464999999999996 -4v8M37.464999999999996 -4v8" stroke="#995337" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">74.9</text></g>
+<g transform="translate(251.69 166.0) rotate(0)" fill="#226456"><path d="M-35.329999999999984 0h70.65999999999997M-35.329999999999984 -4v8M35.329999999999984 -4v8" stroke="#226456" stroke-width="1.55"/>
+<rect x="-17.2" y="-9.5" width="34.4" height="19" rx="3" fill="#fffdf9"/><text font-size="14.6" y="5.1" font-weight="bold">70.7</text></g>
+<path d="M87.897 653.627V683M162.827 653.627V683" stroke="#995337" stroke-width="1.1"/>
+<rect x="49.99" y="336.51" width="160.02" height="220.98" rx="12" fill="#e0b8af" stroke="#745940" stroke-width="1.3"/><rect x="5" y="349" width="39.62" height="77.98" rx="4" fill="#936c54" stroke="#745940" stroke-width="1.3"/><rect x="98" y="338.5" width="64" height="65" rx="24" fill="#fffaf2" stroke="#745940" stroke-width="1.3"/><rect x="98" y="490.5" width="64" height="65" rx="24" fill="#fffaf2" stroke="#745940" stroke-width="1.3"/><circle cx="130" cy="447" r="20.066" fill="#87393b" stroke="#866753" stroke-width="1.2"/><circle cx="130" cy="447" r="6" fill="#bdd7e5" stroke="#47616b"/><g stroke="#226456" stroke-width="1.7" fill="none"><path d="M162,371H284M162,367v8M284,367v8"/></g><rect x="204.01" y="361" width="38" height="19" rx="2" fill="white"/><text x="223.01" y="376.2" fill="#226456" font-size="14" font-weight="bold">122.0</text><text x="130" y="375" font-size="13" fill="#3e332c">셰르파</text><text x="130" y="527" font-size="13" fill="#3e332c">셰르파</text><text x="178" y="450" font-size="13" fill="#3e332c">Ø 40</text><text x="132" y="602" font-size="13" fill="#3e332c">현관 벽까지 98.1</text><circle cx="36" cy="549" r="14" fill="#39342f" stroke="#be9055"/><text x="164" y="725" font-size="13"><tspan fill="#995337">실측</tspan><tspan fill="#88725d">　/　</tspan><tspan fill="#226456">계산한 거리</tspan><tspan fill="#88725d">　·　cm</tspan></text></g></svg>
+</div><div><h3>실측 기준</h3>
+<p>창가의 직각 폭은 129″(327.66cm)이고 오른쪽이 8″(20.32cm) 깊어요. 왼쪽에서 약 ⅓ 지점에 260″(660.4cm)를 맞췄어요. 현관 벽 기준으로 왼쪽은 약 653.6cm, 오른쪽은 약 673.9cm예요.</p>
+<p>주방 앞면까지 113″(287.02cm), 수납장과 주방 사이 빈 곳은 16 × 20″(40.64 × 50.8cm), 현관문 왼쪽 벽은 29.5″(74.93cm)예요.</p>
+<h3>공통 가구　<span class="small">폭 × 깊이 × 높이, cm</span></h3>
+<div class="names"><span><a href="https://www.potterybarn.com/products/elliot-tall-upholstered-bed/pip-print.html" target="_blank" rel="noopener noreferrer">Pottery Barn · Elliot Shelter Queen ↗</a></span><b>177.8 × 213.36 × 118.11</b></div>
+<div class="names"><span>높이 조절 책상 상판 60 × 30″</span><b>152.4 × 76.2</b></div>
+<div class="names"><span><a href="https://www.hermanmiller.com/content/dam/hermanmiller/documents/product_literature/product_sheets/aeron_chairs_product_sheet.pdf#page=2" target="_blank" rel="noopener noreferrer">Herman Miller · Aeron B ↗</a></span><b>폭 68.58</b></div>
+<div class="names"><span><a href="https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-27-4k-thunderbolt-hub-monitor-u2725qe/u2725qe_monitor/-" target="_blank" rel="noopener noreferrer">왼쪽 세로 27″ · Dell U2725QE ↗</a></span><b>받침 27.28 × 18.90</b></div>
+<div class="names"><span><a href="https://www.dell.com/en-us/shop/Monitors/apd/Dell-UltraSharp-32-4K-Thunderbolt-Hub-Monitor---U3225QE/u3225qe_monitor/-" target="_blank" rel="noopener noreferrer">중앙 가로 32″ · Dell U3225QE ↗</a></span><b>받침 28.75 × 21.50</b></div>
+<p class="small">공통 조명은 Govee Torchiere 플로어등과 책상 뒤, 침대 헤드보드 뒤의 간접등이에요. 거실마다 다른 무선 조명을 제안해요. 밝기와 마감은 예상한 모습이에요.</p>
+<p class="small">두 화면은 독립 스탠드에 올렸어요. 제품명은 크기 참고용이에요. 왼쪽은 안쪽으로 18° 돌려 받침과 상판 왼쪽 끝이 약 5cm 떨어져요.</p>
+<div class="onlyA"><h3>A　리스닝 라운지　·　84cm 통로</h3><div class="names"><span><a href="https://www.crateandbarrel.com/drew-grande-swivel-accent-chair/s641971" target="_blank" rel="noopener">Drew Grande 회전의자 ↗</a></span><b>91.4 × 91.4 × 76.2</b></div><div class="names"><span><a href="https://www.wayfair.com/furniture/pdp/17-stories-35-in-record-player-stand-with-charging-station-usb-ports-record-storage-cabinet-with-fluted-sliding-doors-audio-rack-for-bedroom-living-room-walnut-w118781194.html" target="_blank" rel="noopener">17 Stories LP 수납장 ↗</a></span><b>90 × 40 × 76.2</b></div><div class="names"><span><a href="https://www.battenhome.co/products/and-tradition-lato-ln8-side-table" target="_blank" rel="noopener">&amp;Tradition Lato LN8 ↗</a></span><b>Ø40 × 50</b></div><div class="names"><span><a href="https://rugs.com/ivory-6-ft-round-solid-frieze-area-rug-6273030" target="_blank" rel="noopener">Solid Frieze 러그 ↗</a></span><b>Ø182.9</b></div><div class="names"><span><a href="https://www.finnishdesignshop.com/en-us/product/flowerpot-vp9-portable-table-lamp-grey-beige-5" target="_blank" rel="noopener">&amp;Tradition Flowerpot VP9 ↗</a></span><b>Ø16 × 29.5</b></div><p class="note">회전의자 옆은 약 94cm, 사이드 테이블 앞은 약 84cm예요. 오디오는 구매표에서 별도로 선택하세요.</p><p>공통 조명 포함 세전 $3,316.96　<a href="shopping.html#A" target="_blank" rel="noopener">구매표와 비용 계산 ↗</a></p></div><div class="onlyB"><h3>B　2인 다이닝　·　100cm 통로</h3><div class="names"><span><a href="https://tribesigns.com/products/round-kitchen-table-31-5-inch-modern-dining-table-with-sintered-stone-top" target="_blank" rel="noopener">Tribesigns 원형 식탁 ↗</a></span><b>Ø80 × 75</b></div><div class="names"><span><a href="https://www.target.com/p/-/A-1008726736" target="_blank" rel="noopener">Safavieh Aminah 체어 × 2 ↗</a></span><b>50.5 × 55.4 × 75.9</b></div><div class="names"><span><a href="https://rugs.com/beige-5x8-oval-oxford-area-rug-6311316" target="_blank" rel="noopener">Oxford 타원형 러그 ↗</a></span><b>152.4 × 243.8</b></div><div class="names"><span><a href="https://www.finnishdesignshop.com/en-us/product/flowerpot-vp9-portable-table-lamp-grey-beige-5" target="_blank" rel="noopener">&amp;Tradition Flowerpot VP9 ↗</a></span><b>Ø16 × 29.5</b></div><p class="note">의자를 35cm씩 빼면 뒷다리가 러그 안에 약 5.6cm만큼 남아요. 창 쪽 의자와 에어론 사이는 약 20cm예요.</p><p>공통 조명 포함 세전 $1,248.90　<a href="shopping.html#B" target="_blank" rel="noopener">구매표와 비용 계산 ↗</a></p></div><div class="onlyC"><h3>C　벤치 카페　·　103cm 통로</h3><div class="names"><span><a href="https://www.target.com/p/-/A-93814409" target="_blank" rel="noopener">Threshold Amelia 다이닝 벤치 ↗</a></span><b>96.5 × 55.9 × 86.4</b></div><div class="names"><span><a href="https://www.target.com/p/-/A-54095939" target="_blank" rel="noopener">Carolina Living Zaha 식탁 ↗</a></span><b>Ø76.2 × 76.2</b></div><div class="names"><span><a href="https://www.target.com/p/-/A-77570695" target="_blank" rel="noopener">Threshold Lana 다이닝 체어 ↗</a></span><b>50.8 × 52.7 × 76.6</b></div><div class="names"><span><a href="https://www.clevelandlighting.com/products/tradition-como-portable-table-lamp" target="_blank" rel="noopener">&amp;Tradition Como SC53 ↗</a></span><b>Ø16 × 21.1</b></div><p class="note">폭 109cm 벽의 양쪽 여유는 약 6.2cm예요. 벤치 좌면 높이가 20인치와 21인치로 다르게 적혀 있어 중간값을 적용했어요. 무릎 공간은 주문 전에 확인하세요. 의자를 35cm 빼면 통로가 67.7cm로 줄어요.</p><p>공통 조명 포함 세전 $2,042.97　<a href="shopping.html#C" target="_blank" rel="noopener">구매표와 비용 계산 ↗</a></p></div><div class="onlyD"><h3>D　베이 리딩룸　·　86cm 통로</h3><div class="names"><span><a href="https://fuleague.com/product/eams-lounge-chair-and-ottoman-in-top-grain-leather/" target="_blank" rel="noopener">Fuleague 라운지체어 + 오토만 ↗</a></span><b>85 × 90 × 82 / 63 × 53 × 43</b></div><div class="names"><span><a href="https://www.target.com/p/-/A-1012268906" target="_blank" rel="noopener">ModernLuxe 사이드 테이블 ↗</a></span><b>Ø39.4 × 45.7</b></div><div class="names"><span><a href="https://www.staples.com/lorell-29-5-h-2-shelf-bookcase-with-adjustable-shelves-walnut-laminate-llr99780/product_LLR99780" target="_blank" rel="noopener">Lorell 2단 책장 ↗</a></span><b>91.4 × 30.5 × 74.9</b></div><div class="names"><span><a href="https://www.target.com/p/-/A-92417096" target="_blank" rel="noopener">JONATHAN Y Nordby 러그 ↗</a></span><b>119.4 × 182.9</b></div><div class="names"><span><a href="https://us.govee.com/products/black-cordless-led-table-lamp" target="_blank" rel="noopener">Govee Table Lamp Classic ↗</a></span><b>15.5 × 15.5 × 34.3</b></div><p class="note">오토만과 의자 사이는 22.5cm이고 수납장 벽과 의자 사이는 84.5cm예요. 수납장 문을 여는 방향은 확인이 필요해요.</p><p>공통 조명 포함 세전 $1,626.33　<a href="shopping.html#D" target="_blank" rel="noopener">구매표와 비용 계산 ↗</a></p></div><div class="onlyE"><h3>E　티 살롱　·　122cm 통로</h3><div class="names"><span><a href="https://www.lowes.com/pd/Maison-Boucle-Cream-Sherpa-Swivel-Barrel-Accent-Chair-with-Curved-Back-and-Gold-Base-for-Living-Room-or-Bedroom/8720641" target="_blank" rel="noopener">Maison Boucle 회전의자 × 2 ↗</a></span><b>64 × 65 × 67</b></div><div class="names"><span><a href="https://tovfurniture.com/products/ayon-faux-red-lavanto-indoor-outdoor-concrete-side-table" target="_blank" rel="noopener">TOV Ayon 사이드 테이블 ↗</a></span><b>Ø40.1 × 50</b></div><div class="names"><span><a href="https://www.wayfair.com/furniture/pdp/ebern-designs-stanton-31-2-door-fluted-accent-cabinet-w112263388.html?piid=1065414493" target="_blank" rel="noopener">Ebern Designs Stanton 수납장 ↗</a></span><b>78 × 39.6 × 82.3</b></div><div class="names"><span><a href="https://www.target.com/p/-/A-88302563" target="_blank" rel="noopener">Well Woven Della 러그 ↗</a></span><b>160 × 221</b></div><div class="names"><span><a href="https://www.kartell.com/us/en/ktus/shop/product/battery-trasparente/karu9140b4" target="_blank" rel="noopener">Kartell Battery ↗</a></span><b>12 × 12 × 26</b></div><p class="note">의자와 테이블 사이가 23.4cm예요. 현관 쪽 러그 끝은 가정한 문 회전 범위에서 4.4cm 정도만 떨어져 있어요. Ayon 테이블은 반품이 불가능해요.</p><p>공통 조명 포함 세전 $1,695.93　<a href="shopping.html#E" target="_blank" rel="noopener">구매표와 비용 계산 ↗</a></p></div><h3>공통 조명</h3><div class="names"><span><a href="https://us.govee.com/products/govee-torchiere-floor-lamp" target="_blank" rel="noopener">Govee Torchiere Floor Lamp ↗</a></span><b>폭 약 28 × 높이 170</b></div><div class="names"><span><a href="https://us.govee.com/products/govee-cob-strip-light-2-pro?variant=47771355742393" target="_blank" rel="noopener">Govee COB Strip Light 2 Pro ↗</a></span><b>200</b></div><div class="names"><span><a href="https://us.govee.com/products/govee-cob-strip-light-2-pro?variant=47771355742393" target="_blank" rel="noopener">Govee COB Strip Light 2 Pro ↗</a></span><b>200</b></div><p>주방 통로는 가구와 닫힌 주방 손잡이 사이의 가로 거리예요. 설치 전 문을 열 때의 궤적을 확인하세요.</p><p class="small">제품 이름을 누르면 치수 출처가 열려요. 새 가구는 비교용으로 선택한 제품이며, 표기된 외곽 규격을 기준으로 형상과 재질을 재현했어요. 책상은 기존 배치 규격, 주방과 수납장 위치는 스캔 기준이에요. 손잡이 돌출은 3cm로 가정했으며 창 높이, 소품과 조명은 추정값이에요.</p>
+</div></div></dialog>
+<script src="assets/studio.js" defer></script></body></html>
